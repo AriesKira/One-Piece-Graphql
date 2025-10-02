@@ -3,7 +3,7 @@ import { gql } from "apollo-server";
 export const Location = gql`
   type Location {
     id: ID!
-    Region: String!
+    Region: Region!
     Islands: [Island!]!
   }
 `;

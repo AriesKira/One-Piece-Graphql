@@ -28,6 +28,8 @@ import { Boat } from "./types/Boat";
 import { Location } from "./types/Location";
 import { Island } from "./types/Island";
 import { Country } from "./types/Country";
+import { City } from "./types/City";
+import { Region } from "./enums/Region";
 
 export const typeDefs = [
   Faction,
@@ -56,6 +58,8 @@ export const typeDefs = [
   Location,
   Island,
   Country,
+  City,
+  Region,
   gql`
     type Query {
       characters: [Character!]!
@@ -70,6 +74,18 @@ export const typeDefs = [
       island(id: ID!): Island
       countries: [Country!]!
       country(id: ID!): Country
+      locations: [Location!]!
+      location(id: ID!): Location
+      abilities: [Ability!]!
+      ability(id: ID!): Ability
+      boats: [Boat!]!
+      boat(id: ID!): Boat
+      devilFruits: [DevilFruit!]!
+      devilFruit(id: ID!): DevilFruit
+      weapons: [Weapon!]!
+      weapon(id: ID!): Weapon
+      cities: [City!]!
+      city(id: ID!): City
     }
   `
 ];
