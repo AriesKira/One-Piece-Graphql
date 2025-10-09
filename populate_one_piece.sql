@@ -6,6 +6,7 @@
 -- Extensions nécessaires
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+
 -- Nettoyage des données (pour tests)
 DELETE FROM "CharacterRelationHistory";
 DELETE FROM "CharacterRelation";  
@@ -22,6 +23,9 @@ DELETE FROM "Country";
 DELETE FROM "Arc";
 DELETE FROM "Saga";
 DELETE FROM "Location";
+
+-- Sécurité pour Prisma migrations (évite l'erreur si la table n'existe pas)
+DROP TABLE IF EXISTS _prisma_migrations;
 
 -- Indexes uniques pour permettre l'idempotence (créés si absents)
 CREATE UNIQUE INDEX IF NOT EXISTS ux_saga_name ON "Saga" ("Name");
@@ -659,8 +663,8 @@ SELECT
 -- Lister les îles existantes pour référence
 -- SELECT "Name" FROM "Island";
 
--- Assigner chaque personnage à Dawn Island par défaut pour éviter les erreurs NULL
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Dawn Island' LIMIT 1) WHERE "locationId" IS NULL;
+-- Assigner chaque personnage à East Blue par défaut pour éviter les erreurs NULL
+UPDATE "Character" SET "locationId" = (SELECT id FROM "Location" WHERE "Region" = 'EAST_BLUE' LIMIT 1) WHERE "locationId" IS NULL;
 
 -- ============================================================================
 -- ÉTAPE 12 : ASSOCIATIONS ENTRE PERSONNAGES ET ARCS 
@@ -917,44 +921,57 @@ INSERT INTO "City" (id, "Name", "countryId") VALUES
     (uuid_generate_v4(), 'Loguetown', (SELECT id FROM "Country" WHERE "Name" = 'Loguetown' LIMIT 1));
 
 -- ============================================================================
--- ÉTAPE 15 : ASSOCIATIONS PERSONNAGES ET ÎLES (VERSION SIMPLE)
+-- ÉTAPE 15 : ASSOCIATIONS PERSONNAGES ET LOCATIONS (CORRIGÉE)
 -- ============================================================================
 
--- Utiliser uniquement les îles existantes de la base de données initiale
--- Associer les personnages aux îles appropriées quand elles existent
+-- IMPORTANT: Character.locationId fait référence à Location, pas à Island
+-- Nous devons associer les personnages aux Locations (EAST_BLUE, GRAND_LINE, NEW_WORLD)
 
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Dawn Island' LIMIT 1) WHERE ("Name" = 'Monkey D.' AND "LastName" = 'Luffy') OR ("Name" = 'Monkey D.' AND "LastName" = 'Garp');
+-- Personnages d'East Blue
+UPDATE "Character" SET "locationId" = (SELECT id FROM "Location" WHERE "Region" = 'EAST_BLUE' LIMIT 1) 
+WHERE ("Name" = 'Monkey D.' AND "LastName" = 'Luffy') 
+   OR ("Name" = 'Monkey D.' AND "LastName" = 'Garp')
+   OR ("Name" = 'Smoker' AND "LastName" = '') 
+   OR ("Name" = 'Tashigi' AND "LastName" = '')
+   OR ("Name" = 'Buggy' AND "LastName" = '');
 
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Baratie' LIMIT 1) WHERE "Name" = 'Sanji' AND "LastName" = '';
+-- Personnages de Grand Line
+UPDATE "Character" SET "locationId" = (SELECT id FROM "Location" WHERE "Region" = 'GRAND_LINE' LIMIT 1)
+WHERE ("Name" = 'Tony Tony' AND "LastName" = 'Chopper')
+   OR ("Name" = 'Nico' AND "LastName" = 'Robin')
+   OR ("Name" = 'Franky' AND "LastName" = '')
+   OR ("Name" = 'Brook' AND "LastName" = '')
+   OR ("Name" = 'Jinbe' AND "LastName" = '')
+   OR ("Name" = 'Sir' AND "LastName" = 'Crocodile')
+   OR ("Name" = 'Enel' AND "LastName" = '')
+   OR ("Name" = 'Boa' AND "LastName" = 'Hancock')
+   OR ("Name" = 'Sakazuki' AND "LastName" = '')
+   OR ("Name" = 'Kuzan' AND "LastName" = '')
+   OR ("Name" = 'Borsalino' AND "LastName" = '')
+   OR ("Name" = 'Sengoku' AND "LastName" = '')
+   OR ("Name" = 'Portgas D.' AND "LastName" = 'Ace')
+   OR ("Name" = 'Trafalgar D. Water' AND "LastName" = 'Law')
+   OR ("Name" = 'Bartholomew' AND "LastName" = 'Kuma')
+   OR ("Name" = 'Emporio' AND "LastName" = 'Ivankov')
+   OR ("Name" = 'Monkey D.' AND "LastName" = 'Dragon')
+   OR ("Name" = 'Sabo' AND "LastName" = '')
+   OR ("Name" = 'Rob' AND "LastName" = 'Lucci')
+   OR ("Name" = 'Kaku' AND "LastName" = '');
 
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Drum Island' LIMIT 1) WHERE "Name" = 'Tony Tony' AND "LastName" = 'Chopper';
+-- Personnages du New World
+UPDATE "Character" SET "locationId" = (SELECT id FROM "Location" WHERE "Region" = 'NEW_WORLD' LIMIT 1)
+WHERE ("Name" = 'Charlotte' AND "LastName" = 'Linlin')
+   OR ("Name" = 'Charlotte' AND "LastName" = 'Katakuri')
+   OR ("Name" = 'Kaido' AND "LastName" = '')
+   OR ("Name" = 'Donquixote' AND "LastName" = 'Doflamingo')
+   OR ("Name" = 'Shanks' AND "LastName" = '')
+   OR ("Name" = 'Marshall D.' AND "LastName" = 'Teach')
+   OR ("Name" = 'Edward' AND "LastName" = 'Newgate')
+   OR ("Name" = 'Marco' AND "LastName" = '')
+   OR ("Name" = 'Dracule' AND "LastName" = 'Mihawk');
 
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Ohara' LIMIT 1) WHERE "Name" = 'Nico' AND "LastName" = 'Robin';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Water 7' LIMIT 1) WHERE "Name" = 'Franky' AND "LastName" = '';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Thriller Bark' LIMIT 1) WHERE "Name" = 'Brook' AND "LastName" = '';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Fish-Man Island' LIMIT 1) WHERE "Name" = 'Jinbe' AND "LastName" = '';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Whole Cake Island' LIMIT 1) WHERE ("Name" = 'Charlotte' AND "LastName" = 'Linlin') OR ("Name" = 'Charlotte' AND "LastName" = 'Katakuri');
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Wano Country' LIMIT 1) WHERE "Name" = 'Kaido' AND "LastName" = '';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Amazon Lily' LIMIT 1) WHERE "Name" = 'Boa' AND "LastName" = 'Hancock';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Dressrosa' LIMIT 1) WHERE "Name" = 'Donquixote' AND "LastName" = 'Doflamingo';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Alabasta' LIMIT 1) WHERE "Name" = 'Sir' AND "LastName" = 'Crocodile';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Skypiea' LIMIT 1) WHERE "Name" = 'Enel' AND "LastName" = '';
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Loguetown' LIMIT 1) WHERE ("Name" = 'Smoker' AND "LastName" = '') OR ("Name" = 'Tashigi' AND "LastName" = '');
-
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Marineford' LIMIT 1) WHERE ("Name" = 'Sakazuki' AND "LastName" = '') OR ("Name" = 'Kuzan' AND "LastName" = '') OR ("Name" = 'Borsalino' AND "LastName" = '') OR ("Name" = 'Sengoku' AND "LastName" = '');
-
--- Personnages restants utilisent Dawn Island comme défaut 
-UPDATE "Character" SET "locationId" = (SELECT id FROM "Island" WHERE "Name" = 'Dawn Island' LIMIT 1) WHERE "locationId" IS NULL;
+-- Personnages restants utilisent East Blue comme défaut (lieu de naissance de Luffy)
+UPDATE "Character" SET "locationId" = (SELECT id FROM "Location" WHERE "Region" = 'EAST_BLUE' LIMIT 1) WHERE "locationId" IS NULL;
 
 -- ============================================================================
 -- NOUVELLE ÉTAPE : ASSOCIATIONS PERSONNAGES ET ARCS
