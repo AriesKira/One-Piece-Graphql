@@ -169,6 +169,10 @@ export const resolvers = {
 
   Country: {
     Cities: (parent: any) => parent.Cities || prisma.city.findMany({ where: { countryId: parent.id } }),
+    CityNames: async (parent: any) => {
+      const cities = parent.Cities || await prisma.city.findMany({ where: { countryId: parent.id } });
+      return cities.map((c: any) => c.Name);
+    },
     Leader: (parent: any) => parent.Leader || (parent.characterId ? prisma.character.findUnique({ where: { id: parent.characterId } }) : null),
     Crew: (parent: any) => parent.Crew || (parent.crewId ? prisma.crew.findUnique({ where: { id: parent.crewId } }) : null),
   },

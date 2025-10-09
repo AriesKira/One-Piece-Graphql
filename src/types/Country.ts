@@ -5,6 +5,7 @@ export const Country = gql`
     id: ID!
     Name: String!
     Cities: [City!]!
+    CityNames: [String!]! # Champ pratique si on ne veut que les noms
     Leader: Character
     Faction: Faction!
     Crew: Crew
