@@ -265,7 +265,6 @@ model DevilFruit {
   abilityId   String?
   Ability     Ability?       @relation(fields: [abilityId], references: [id])
 
-  // Add the missing relation field
   CharacterAbilityHistories CharacterAbilityHistory[] @relation("CharacterDevilFruits")
 }
 
@@ -277,7 +276,6 @@ model Weapon {
   abilityId   String?
   Ability     Ability?   @relation(fields: [abilityId], references: [id])
 
-  // Add the missing relation field
   CharacterAbilityHistories CharacterAbilityHistory[] @relation("CharacterWeapons")
 }
 

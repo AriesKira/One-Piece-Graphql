@@ -180,4 +180,383 @@ export const resolvers = {
   Location: {
     Islands: (parent: any) => parent.Islands || prisma.island.findMany({ where: { locationId: parent.id } }),
   },
+
+  Mutation: {
+    // ================== Character Mutations ==================
+    createCharacter: async (_: any, args: { input: any }) => {
+      return prisma.character.create({
+        data: args.input,
+        include: {
+          Abilities: { include: { DevilFruits: true, Weapons: true } },
+          Crew: true,
+          BirthPlace: true,
+        },
+      });
+    },
+
+    updateCharacter: async (_: any, args: { id: string; input: any }) => {
+      return prisma.character.update({
+        where: { id: args.id },
+        data: args.input,
+        include: {
+          Abilities: { include: { DevilFruits: true, Weapons: true } },
+          Crew: true,
+          BirthPlace: true,
+        },
+      });
+    },
+
+    deleteCharacter: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.character.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    // ================== Crew Mutations ==================
+    createCrew: async (_: any, args: { input: any }) => {
+      return prisma.crew.create({
+        data: args.input,
+        include: { Boats: true, Character: true },
+      });
+    },
+
+    updateCrew: async (_: any, args: { id: string; input: any }) => {
+      return prisma.crew.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { Boats: true, Character: true },
+      });
+    },
+
+    deleteCrew: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.crew.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    // ================== Saga & Arc Mutations ==================
+    createSaga: async (_: any, args: { input: any }) => {
+      return prisma.saga.create({
+        data: args.input,
+        include: { Arcs: true },
+      });
+    },
+
+    updateSaga: async (_: any, args: { id: string; input: any }) => {
+      return prisma.saga.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { Arcs: true },
+      });
+    },
+
+    deleteSaga: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.saga.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    createArc: async (_: any, args: { input: any }) => {
+      return prisma.arc.create({
+        data: {
+          ...args.input,
+          Chapters: args.input.Chapters || [],
+        },
+        include: { Characters: true, Islands: true, Saga: true },
+      });
+    },
+
+    updateArc: async (_: any, args: { id: string; input: any }) => {
+      return prisma.arc.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { Characters: true, Islands: true, Saga: true },
+      });
+    },
+
+    deleteArc: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.arc.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    // ================== Location Mutations ==================
+    createLocation: async (_: any, args: { input: any }) => {
+      return prisma.location.create({
+        data: args.input,
+        include: { Islands: true },
+      });
+    },
+
+    updateLocation: async (_: any, args: { id: string; input: any }) => {
+      return prisma.location.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { Islands: true },
+      });
+    },
+
+    deleteLocation: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.location.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    createIsland: async (_: any, args: { input: any }) => {
+      return prisma.island.create({
+        data: {
+          ...args.input,
+          Climat: args.input.Climat || [],
+        },
+        include: { Countries: true, Arc: true, Location: true },
+      });
+    },
+
+    updateIsland: async (_: any, args: { id: string; input: any }) => {
+      return prisma.island.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { Countries: true, Arc: true, Location: true },
+      });
+    },
+
+    deleteIsland: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.island.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    createCountry: async (_: any, args: { input: any }) => {
+      return prisma.country.create({
+        data: args.input,
+        include: { Cities: true, Leader: true, Crew: true, Island: true },
+      });
+    },
+
+    updateCountry: async (_: any, args: { id: string; input: any }) => {
+      return prisma.country.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { Cities: true, Leader: true, Crew: true, Island: true },
+      });
+    },
+
+    deleteCountry: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.country.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    createCity: async (_: any, args: { input: any }) => {
+      return prisma.city.create({
+        data: args.input,
+        include: { Country: true },
+      });
+    },
+
+    updateCity: async (_: any, args: { id: string; input: any }) => {
+      return prisma.city.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { Country: true },
+      });
+    },
+
+    deleteCity: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.city.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    // ================== Ability & Equipment Mutations ==================
+    createAbility: async (_: any, args: { input: any }) => {
+      return prisma.ability.create({
+        data: {
+          ...args.input,
+          Hakis: args.input.Hakis || [],
+        },
+        include: { DevilFruits: true, Weapons: true, Character: true },
+      });
+    },
+
+    updateAbility: async (_: any, args: { id: string; input: any }) => {
+      return prisma.ability.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { DevilFruits: true, Weapons: true, Character: true },
+      });
+    },
+
+    deleteAbility: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.ability.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    createDevilFruit: async (_: any, args: { input: any }) => {
+      return prisma.devilFruit.create({
+        data: args.input,
+      });
+    },
+
+    updateDevilFruit: async (_: any, args: { id: string; input: any }) => {
+      return prisma.devilFruit.update({
+        where: { id: args.id },
+        data: args.input,
+      });
+    },
+
+    deleteDevilFruit: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.devilFruit.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    createWeapon: async (_: any, args: { input: any }) => {
+      return prisma.weapon.create({
+        data: args.input,
+      });
+    },
+
+    updateWeapon: async (_: any, args: { id: string; input: any }) => {
+      return prisma.weapon.update({
+        where: { id: args.id },
+        data: args.input,
+      });
+    },
+
+    deleteWeapon: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.weapon.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    // ================== Boat Mutations ==================
+    createBoat: async (_: any, args: { input: any }) => {
+      return prisma.boat.create({
+        data: args.input,
+        include: { Crew: true },
+      });
+    },
+
+    updateBoat: async (_: any, args: { id: string; input: any }) => {
+      return prisma.boat.update({
+        where: { id: args.id },
+        data: args.input,
+        include: { Crew: true },
+      });
+    },
+
+    deleteBoat: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.boat.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    // ================== Relation Mutations ==================
+    createCharacterRelation: async (_: any, args: { input: any }) => {
+      const { Type, FromChapter, ...relationData } = args.input;
+      
+      // Créer la relation et son historique en une seule transaction
+      return prisma.characterRelation.create({
+        data: {
+          ...relationData,
+          History: {
+            create: {
+              Type,
+              FromChapter,
+            },
+          },
+        },
+        include: {
+          CharacterA: true,
+          CharacterB: true,
+          History: true,
+        },
+      });
+    },
+
+    updateCharacterRelation: async (_: any, args: { id: string; input: any }) => {
+      return prisma.characterRelation.update({
+        where: { id: args.id },
+        data: args.input,
+        include: {
+          CharacterA: true,
+          CharacterB: true,
+          History: true,
+        },
+      });
+    },
+
+    deleteCharacterRelation: async (_: any, args: { id: string }) => {
+      try {
+        await prisma.characterRelation.delete({ where: { id: args.id } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    // ================== History Mutations ==================
+    createCharacterHistory: async (_: any, args: { input: any }) => {
+      return prisma.characterHistory.create({
+        data: args.input,
+        include: { Character: true, Crew: true },
+      });
+    },
+
+    createCharacterAbilityHistory: async (_: any, args: { input: any }) => {
+      const { devilFruitIds, weaponIds, ...data } = args.input;
+      
+      return prisma.characterAbilityHistory.create({
+        data: {
+          ...data,
+          DevilFruits: devilFruitIds ? { connect: devilFruitIds.map((id: string) => ({ id })) } : undefined,
+          Weapons: weaponIds ? { connect: weaponIds.map((id: string) => ({ id })) } : undefined,
+          Hakis: data.Hakis || [],
+        },
+        include: {
+          Character: true,
+          DevilFruits: true,
+          Weapons: true,
+        },
+      });
+    },
+  },
 };
